@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Before Midnight</title>
+  <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141826;--surface:#1c2133;--line:#2e344b;--text:#d8dbe6;--muted:#9a9fb5;--accent:#a9b8ff;--on:#141826;--reader-size:19px;
+--serif:"Literata",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body[data-theme=sepia]{--bg:#e6edf3;--surface:#d9e2eb;--line:#c3cfdb;--text:#222e3c;--muted:#56667a;--accent:#2f6185;--on:#fff}
+body[data-theme=paper]{--bg:#fbfbf9;--surface:#f0f0ec;--line:#dcdcd5;--text:#26272b;--muted:#66686f;--accent:#35487a;--on:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+button,input{font:inherit}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.progress-track{position:fixed;top:0;left:0;right:0;height:3px;z-index:50;opacity:0}
+.progress-track.visible{opacity:1}
+.progress-fill{height:100%;width:0;background:var(--accent)}
+.gate-screen{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:28px;text-align:center;background:radial-gradient(ellipse 70% 50% at 50% 0,color-mix(in srgb,var(--accent) 18%,transparent),transparent)}
+.gate-screen.hidden{display:none}
+.gate-card{width:100%;max-width:360px}
+.gate-title{font:400 38px/1.2 var(--serif);margin:0 0 8px}
+.gate-subtitle{color:var(--muted);margin:0 0 32px;line-height:1.6}
+.gate-form{display:flex;flex-direction:column;gap:14px}
+.name-input{width:100%;padding:14px;text-align:center;font-family:var(--serif);font-size:20px;color:var(--text);background:none;border:0;border-bottom:2px solid var(--line);outline:0}
+.name-input:focus{border-color:var(--accent)}
+.name-input::placeholder{color:var(--muted)}
+.start-btn{padding:15px;border:0;border-radius:40px;background:var(--accent);color:var(--on);font-weight:600;cursor:pointer}
+.gate-error{min-height:18px;font-size:14px;color:var(--accent)}
+.reader-shell{display:none}.reader-shell.active{display:block}
+.reader-topbar{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:700px;margin:auto;padding:10px 20px;display:flex;justify-content:space-between;align-items:center}
+.clock{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.clock svg{width:30px;height:30px;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round}
+details{position:relative}
+summary{list-style:none;cursor:pointer;font:600 18px var(--serif);padding:6px 14px;border:1px solid var(--line);border-radius:30px}
+summary::-webkit-details-marker{display:none}
+.panel{position:absolute;right:0;top:46px;width:250px;padding:14px;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.ctrl-btn{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:14px;cursor:pointer}
+.ctrl-btn.active{border-color:var(--accent);color:var(--accent);font-weight:700}
+.panel .ctrl-btn{grid-column:span 2}.panel #fontDec,.panel #fontInc{grid-column:span 3}.panel #changeNameBtn{grid-column:span 6}
+.story-container{max-width:36em;margin:auto;padding:56px 24px 96px;font-size:var(--reader-size)}
+.story-header{margin-bottom:2.8em}
+.story-title{font:400 clamp(32px,8vw,46px)/1.15 var(--serif);margin:0 0 12px;text-wrap:balance}
+.story-kicker,.story-meta{font-size:15px;color:var(--muted);line-height:1.7}
+.story-body{font-family:var(--serif);line-height:1.85}
+.story-body p{margin:0 0 1.2em;text-wrap:pretty;overflow-wrap:break-word}
+.translation{font-style:italic;font-size:.88em;color:var(--muted)}
+.scene-break{border:0;margin:2.8em auto;width:72px;height:14px;background:radial-gradient(circle,var(--accent) 4px,transparent 5px),linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.story-body .final-thought{margin-top:2.4em;padding:1.4em;text-align:center;font-style:italic;background:var(--surface);border-radius:18px}
+.story-footer{margin-top:56px;display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:15px}
+.story-footer .ctrl-btn{padding:0 18px}
+
+.moon{width:74px;height:74px;margin:0 auto 22px;border-radius:50%;box-shadow:inset -18px 8px 0 0 var(--accent);transform:rotate(-12deg)}
+.work{font:italic 400 24px/1.5 var(--serif);margin:0 0 40px}
+.byline{font:600 14px var(--sans);color:var(--accent);letter-spacing:.06em}
+.gate-title{font-size:28px}
+.toolbar{max-width:700px;margin:auto;padding:0 12px 10px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px}
+.group{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+.seg{display:flex;gap:4px;padding:3px;background:var(--surface);border-radius:14px}
+.seg .ctrl-btn{display:flex;align-items:center;justify-content:center;gap:6px;min-width:46px;min-height:38px;padding:0 10px;border-color:transparent;background:none}
+.seg .ctrl-btn.active{background:var(--bg);border-color:var(--accent)}
+.ctrl-btn i{width:12px;height:12px;border-radius:50%;border:1px solid var(--muted)}
+.story-header{text-align:center;padding-bottom:2em;border-bottom:1px solid var(--line)}
+.story-body>p:first-child::first-letter{color:var(--accent)}
+.story-footer{flex-wrap:wrap;justify-content:center;text-align:center}
+.story-footer .end-mark{width:100%;line-height:1.8}
+.story-footer .ctrl-btn{min-height:42px}
+
+.gate-screen{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;background:#141826;color:#e2e4ee}
+.scene{display:block;width:100%;max-width:560px;height:42vh;min-height:220px;background:linear-gradient(#0d101c,#141826)}
+.gate-card{padding:28px 28px 40px}
+.gate-title{font:400 clamp(30px,8.5vw,40px)/1.2 var(--serif);margin:0 0 10px;text-wrap:balance}
+.gate-screen .gate-subtitle{color:#a5a8bb;margin-bottom:34px}
+.gate-screen .byline{color:#a9b8ff}
+.gate-form label{font:italic 18px var(--serif)}
+.gate-screen .name-input{color:#fff;border:1px solid #3a4160;border-radius:40px;background:#1c2133}
+.gate-screen .name-input:focus{border-color:#a9b8ff}
+.gate-screen .name-input::placeholder{color:#8c90a6}
+.gate-screen .start-btn{background:#a9b8ff;color:#141826}
+.gate-screen .gate-error{color:#a9b8ff}
+.gate-screen.hidden{display:none}
+
+.gate-screen{justify-content:center;padding:40px 32px;background:#141826}
+.gate-card{max-width:380px;padding:0;text-align:left}
+.gate-title{font-size:clamp(52px,15vw,72px);line-height:1.05;margin:0 0 28px;padding-bottom:28px;border-bottom:1px solid #3a4160}
+.gate-form{gap:12px}
+.gate-screen .name-input{text-align:left;border:0;border-bottom:2px solid #3a4160;border-radius:0;background:none;padding:8px 0;font-size:24px}
+.gate-screen .name-input:focus{border-color:#a9b8ff}
+.gate-screen .start-btn{margin-top:14px;border-radius:12px}
+.reader-topbar{background:var(--surface)}
+.topbar-inner{padding:10px 16px}
+.toolbar{padding:8px 12px 10px;border-top:1px solid var(--line)}
+.seg{background:var(--bg)}
+.seg .ctrl-btn.active{background:var(--surface)}
+.topbar-inner .byline{font-size:15px;letter-spacing:.14em}
+body[data-theme=black]{--bg:#000;--surface:#121316;--line:#2a2c33;--text:#cfd1d8;--muted:#8d909b;--accent:#9fd0e0;--on:#000}
+.ctrl-btn i{flex:none}
+.seg .ctrl-btn{padding:0 8px}
+
+.prefbar{max-width:700px;margin:auto;padding:0 16px 10px;display:flex;align-items:center;gap:8px}
+.who{flex:1;min-width:0;font-size:13px;color:var(--muted);overflow:hidden}
+.who b{display:block;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{min-height:44px;padding:6px 14px;font-size:13px;line-height:1.3;border:1px solid var(--line);border-radius:40px;background:none;color:var(--text);cursor:pointer}
+.pill[aria-expanded=true]{border-color:var(--accent);color:var(--accent)}
+.prefs{max-width:668px;margin:0 12px 10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--bg);max-height:60vh;overflow:auto}
+@media(min-width:700px){.prefs{margin-inline:auto}}
+.prefs[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:5px 0;font-size:13px;color:var(--muted)}
+.row>span{width:68px}
+.prefs .ctrl-btn{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px}
+</style>
+</head>
+<body data-theme="night">
+  <div class="progress-track" id="progressTrack">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Name Prompt Board -->
+  <main class="gate-screen" id="gateScreen">
+<section class="gate-card" aria-labelledby="gateHeading">
+<h1 class="gate-title" id="gateHeading">Before the Clock Turns</h1>
+<form class="gate-form" id="nameForm" novalidate>
+<label for="nameInput">What’s your name?</label>
+<input type="text" id="nameInput" class="name-input" placeholder="type your name" maxlength="40" autocomplete="off" required />
+<button type="submit" class="start-btn">Begin reading</button>
+<div class="gate-error" id="gateError" aria-live="polite"></div>
+</form>
+</section>
+</main>
+
+  <!-- Reading View -->
+  <div class="reader-shell" id="readerShell">
+    <header class="reader-topbar"><div class="topbar-inner"><div class="clock"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="M16 16V7"/><path id="minHand" d="M16 16V5"/></svg><span id="clockText">11.00 PM</span></div><span class="byline">FLORAZULA</span></div>
+<div class="prefbar"><div class="who">Reading as<b id="who"></b></div>
+<button type="button" class="pill" id="prefBtn" aria-expanded="false" aria-controls="prefs">Reading preferences <span aria-hidden="true">▼</span></button>
+<button type="button" class="pill" id="changeNameBtn">Change name</button></div>
+<div class="prefs" id="prefs" hidden>
+<div class="row"><span>Text size</span><button type="button" class="ctrl-btn" id="fontDec">− Smaller</button><output id="sizeText">19px</output><button type="button" class="ctrl-btn" id="fontInc">+ Larger</button></div>
+<div class="row"><span>Spacing</span><button type="button" class="ctrl-btn" id="spaceBtn">Relaxed</button></div>
+<div class="row"><span>Theme</span><button type="button" class="ctrl-btn active" data-theme-btn="night"><i style="background:#141826"></i>Midnight</button><button type="button" class="ctrl-btn" data-theme-btn="black"><i style="background:#000"></i>Black</button><button type="button" class="ctrl-btn" data-theme-btn="sepia"><i style="background:#cbdae8"></i>Mist</button><button type="button" class="ctrl-btn" data-theme-btn="paper"><i style="background:#fff"></i>Paper</button></div>
+</div></header>
+
+    <article class="story-container">
+      <header class="story-header">
+        <div class="story-kicker">Gavindra Bhumiputra</div>
+        <h1 class="story-title">Before the Clock Turns</h1>
+        <div class="story-meta">Twelve Years Earlier</div>
+      </header>
+
+      <div class="story-body" id="storyBody"></div>
+
+      <footer class="story-footer">
+        <span class="end-mark">End of prologue</span>
+        <button type="button" class="ctrl-btn" id="topBtn">Back to top</button>
+      </footer>
+    </article>
+  </div>
+
+  <script>
+    const storyBlocks = [
+      { type: "p", text: `"Three families have already sent word through the palace elders, Gavindra. You have sat on that empty seat long enough without an heir, and the council's patience ran out months ago."` },
+      { type: "p", text: `The voice belonged to Raden Mas Kusumawijaya, his mother's first cousin.` },
+      { type: "p", text: `"I told the council last week," Gavin said, his voice raw from too many sleepless nights in plastic hospital chairs. "I am not taking a second wife. I am not signing any annulment."` },
+      { type: "p", text: `"Be realistic for once in your life. It has been years with no heir, and everyone in Yogyakarta already whispers around. <em>Arep nganti kapan kowe ngrumat bangke?</em> <span class="translation">(How long are you going to keep tending to a corpse?)</span> Your wife is pretty much dead anyway—"` },
+      { type: "p", text: `Wood splintered before the next breath left the older man's lungs. Gavin's fist slammed straight across Wijaya's cheekbone, driving the elder sideways into the low tea table.` },
+
+      { type: "break" },
+
+      { type: "p", text: `"Her organs are starting to fail even on full support, <em>Gusti Pangeran</em> <span class="translation">(Your Highness)</span>."` },
+      { type: "p", text: `The specialist stood outside the glass wall of the private ICU room, holding a tablet against his chest. Inside, monitors ticked in steady lines beside a narrow bed where {{user}} lay pale under thin blankets, a clear tube taped gently along her cheek.` },
+      { type: "p", text: `"We have stretched every treatment we have for nineteen months," the doctor said quietly, looking down at the tiled floor. "At this point, keeping her hooked up only forces her body through pain it cannot recover from. If you sign the DNR and agree to stop the ventilator, we can ease her discomfort and let her go peacefully by Friday."` },
+      { type: "p", text: `Gavindra stared through the glass at her still hand resting on the white sheet. The gold band on her finger hung loose now, slipping halfway down skin and bone grown far too thin.` },
+      { type: "p", text: `"Give me more time," Gavin said. His voice cracked slightly on the last word, and he cleared his throat to steady it. "<em>Beri saya waktu sebentar lagi.</em> <span class="translation">(Give me a little more time.)</span>"` },
+      { type: "p", text: `The doctor opened his mouth, hesitated at the hollow look on Gavin's face, and gave one small nod before walking away down the corridor.` },
+
+      { type: "break" },
+
+      { type: "p", text: `"Gavindra. Look at me for one second."` },
+      { type: "p", text: `Chandeliers blazed overhead inside the Grand Hall while officials and foreign guests laughed over New Year's Eve drinks. Sri Maharani Pertiwi stood beside him near a draped curtain.` },
+      { type: "p", text: `"Are you alright?" she asked softly, dropping every royal tone so only a mother remained. "You barely touched dinner, and you disappeared for nearly an hour."` },
+      { type: "p", text: `Gavin smoothed his face into the pleasant smile palace tutors had praised since childhood.` },
+      { type: "p", text: `"<em>Mboten napa, Ngarso Dalem.</em>" <span class="translation">(Everything's fine, Your Majesty)</span>` },
+
+      { type: "break" },
+
+      { type: "p", text: `By midnight, the narrow alley in South Jakarta sat empty beneath a single flickering streetlamp.` },
+      { type: "p", text: `Gavin sat alone on the cracked concrete curb directly across from a peeling green iron gate. Twelve years ago, this cramped place had been {{user}}'s whole world, a tiny second-floor room with a leaking window where a scholarship student ate cheap noodles under a plastic desk and beat the Crown Prince of Yogyakarta's grade while ignoring his royal name every single day.` },
+      { type: "p", text: `His dress shirt hung unbuttoned at the collar, his tie stuffed deep inside his coat pocket. He leaned his head back against the rough wall and stared down the empty lane.` },
+      { type: "p", text: `Footsteps crunched softly along the gravel ten minutes later.` },
+      { type: "p", text: `A man stopped a few feet away, looking somewhere in his early thirties, dressed in a faded denim jacket, dark tee, and worn rubber sandals. He moved loosely and casually, squinting through the dim streetlamp light before sitting down on the opposite end of the curb.` },
+      { type: "p", text: `"<em>Nyuwun sewu, Mas,</em>" <span class="translation">(Excuse me, bro,)</span> the man said easily, shaking a crumpled pack of <em>kretek</em> <span class="translation">(clove cigarettes)</span> out of his pocket and holding it toward Gavin. "Rough night?"` },
+      { type: "p", text: `Gavin stared at the pack. He had quit smoking back in first year because {{user}} hated the smell clinging to shared library books. Tonight, he reached over, pulled one cigarette out, and leaned toward the cheap plastic lighter the stranger flicked between them. The sweet clove smoke burned dry down his throat on the first drag, making him cough once into his wrist.` },
+      { type: "p", text: `"Rough year," Gavin muttered, blowing smoke into the humid air.` },
+      { type: "p", text: `"Senja."` },
+      { type: "p", text: `"Panji."` },
+      { type: "p", text: `Senja tilted his head slightly, studying Gavin's face under the yellow bulb before letting out an amused breath. "Well, Panji. Not every night I split a cheap smoke on a curb with the next king of Yogyakarta."` },
+      { type: "p", text: `Gavin let out a dry chuckle, watching gray ash flake onto his polished shoe. "You have sharp eyes."` },
+      { type: "p", text: `"Comes with the job." Senja tapped his cigarette against the concrete and glanced up toward the dark sky, where a single stray firework popped three streets over. "Almost midnight. New Year's Eve. People around here say if you make a clear wish right before the clock turns, the new year listens."` },
+      { type: "p", text: `"I stopped believing wishes worked a long time ago." Gavin looked down at the red ember burning between his fingers. "Next year might be the first year I spend without my wife."` },
+      { type: "p", text: `Silence settled over the alley, broken only by distant motorcycles humming out on the main road.` },
+      { type: "p", text: `Senja took a slow drag and studied him sideways. "If you had one shot... is there anything you'd go back and change?"` },
+      { type: "p", text: `Gavindra let out a bitter laugh that died halfway up his chest.` },
+      { type: "p", text: `"Everything," he said softly, looking back at the rusted gate of her old boarding house. "Her doctor told me last year that if we had caught her illness earlier—years ago, back when she still lived behind this gate—it could have been cured." He rubbed his thumb hard across the gold wedding band on his finger. "When I was twenty, I used to brag that I knew everything about her. I chased her into every library, studied every essay she wrote just to beat her grades, acted like the loudest, most smug idiot in Suryakencana. And the whole time, I missed every sign right in front of my face."` },
+      { type: "p", text: `Senja stubbed the rest of his cigarette out against the curb and ground the ember under his heel. His easygoing grin faded into something quieter and oddly sharp.` },
+      { type: "p", text: `"What if you could?" Senja asked.` },
+      { type: "p", text: `Gavin turned his head to look at him properly.` },
+      { type: "p", text: `"Twelve years," Senja said evenly. "Straight back to when your wife was still stubborn, healthy enough to beat your scores, and sleeping behind that gate." He pulled a small folded bundle of dark cloth and bound red thread halfway out of his jacket pocket, just enough for Gavin to catch sight of it before tucking it away again. "My family has kept old <em>dukun</em> <span class="translation">(traditional shaman)</span> bloodlines alive for generations. Most people think the craft wears robes and hides in caves, yet it still works fine from a denim jacket if someone is willing to pay the price."` },
+      { type: "p", text: `Gavin stared at him, too worn out to feel shocked, though his pulse ticked faster in his neck. "Why offer this to me?"` },
+      { type: "p", text: `"Because you're sitting on a dirty curb at midnight looking like a ghost who still owes someone a life," Senja answered plainly. "Listen carefully to the rules, because once I open that door, they lock hard."` },
+      { type: "p", text: `Gavin sat straighter, waiting.` },
+      { type: "p", text: `"First, you go back as you are right now. Second, you cannot save her with your own hands. Any money or treatment you force on her yourself will wash away and reset the moment you leave that timeline. The twenty-year-old version of you has to be the one to see her and catch the signs in time."` },
+      { type: "p", text: `Gavin pressed his lips tight. "And the third?"` },
+      { type: "p", text: `"You keep your mouth shut," Senja said flatly. "Tell her or tell your younger self that she gets sick and dies in this life, and the spell shatters on the spot. You get dragged straight back here to that hospital room."` },
+      { type: "p", text: `Gavin stayed quiet for a long stretch. Across the alley, a neighbor's wall clock began chiming faintly, counting down the final minute of December.` },
+      { type: "p", text: `"If I change the past..." Gavin looked back at Senja, his voice steady despite the weight sitting in his chest. "do I simply disappear when the future rewrites itself, or do I wake up inside a different life?"` },
+      { type: "p", text: `Senja blinked once with faint surprise. "Most men would call me crazy and walk away," he said, a short laugh escaping him. "You believe me just like that?"` },
+      { type: "p", text: `"Tomorrow, I either sign a paper to end my wife's life, or I watch her die alone behind glass," Gavin said quietly. "There is nothing left here for me to protect."` },
+      { type: "p", text: `Senja's expression softened a fraction. He looked down at his own hands, then back up at the crown prince. "Honestly? I don't know which one happens to you. Old magic fixes the thread you pull, though it leaves the rest to chance. Every choice carries a consequence, Panji. You only pick which price you're willing to pay."` },
+      { type: "p", text: `Gavindra looked back once more at the unlit upstairs window across the street, picturing warm light behind the curtains and a stubborn girl hunched over borrowed books, still alive and breathing behind those bars.` },
+      { type: "p", text: `He met Senja's eyes steadily.` },
+      { type: "p", text: `"Yes," he said. "Send me back."` },
+      { type: "p", text: `Senja murmured a low Javanese chant under his breath, snapping the red thread inside his pocket. Warm white light spilled across the concrete curb, swallowing the empty alley and the rusted gate until the noise of the city faded completely away.` },
+      { type: "thought", text: `Even if this version of me has to disappear completely, just let {{user}} live to see another New Year.` }
+    ];
+
+    const gateScreen = document.getElementById("gateScreen");
+    const readerShell = document.getElementById("readerShell");
+    const nameForm = document.getElementById("nameForm");
+    const nameInput = document.getElementById("nameInput");
+    const gateError = document.getElementById("gateError");
+    const storyBody = document.getElementById("storyBody");
+    const progressTrack = document.getElementById("progressTrack");
+    const progressFill = document.getElementById("progressFill");
+    const fontDec = document.getElementById("fontDec");
+    const fontInc = document.getElementById("fontInc");
+    const changeNameBtn = document.getElementById("changeNameBtn");
+    const topBtn = document.getElementById("topBtn");
+    const themeBtns = document.querySelectorAll("[data-theme-btn]");
+
+    let currentFontSize = 19;
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderStory(playerName) {
+      const safeName = escapeHtml(playerName);
+      storyBody.innerHTML = "";
+
+      storyBlocks.forEach((block) => {
+        if (block.type === "break") {
+          const hr = document.createElement("hr");
+          hr.className = "scene-break";
+          storyBody.appendChild(hr);
+          return;
+        }
+
+        const p = document.createElement("p");
+        if (block.type === "thought") {
+          p.className = "final-thought";
+        }
+        p.innerHTML = block.text.replaceAll("{{user}}", () => safeName);
+        storyBody.appendChild(p);
+      });
+    }
+
+    function openReader(playerName) {
+      renderStory(playerName);
+      document.getElementById("who").textContent = playerName;
+      gateScreen.classList.add("hidden");
+      readerShell.classList.add("active");
+      progressTrack.classList.add("visible");
+      window.scrollTo({ top: 0, behavior: "instant" });
+      updateProgress();
+    }
+
+    function openGate() {
+      readerShell.classList.remove("active");
+      progressTrack.classList.remove("visible");
+      gateScreen.classList.remove("hidden");
+      nameInput.focus();
+    }
+
+    function updateProgress() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const percent = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      progressFill.style.width = percent + "%";
+      const m = Math.round(percent * 0.6);
+      document.getElementById("minHand").setAttribute("transform", `rotate(${m * 6} 16 16)`);
+      document.getElementById("minHand").previousElementSibling.setAttribute("transform", `rotate(${m < 60 ? -30 + m / 2 : 0} 16 16)`);
+      document.getElementById("clockText").textContent = m < 60 ? "11." + String(m).padStart(2, "0") + " PM" : "12.00 AM";
+    }
+
+    nameForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = nameInput.value.trim();
+      if (!entered) {
+        gateError.textContent = "Please type your name first.";
+        nameInput.focus();
+        return;
+      }
+      gateError.textContent = "";
+      openReader(entered);
+    });
+
+    nameInput.addEventListener("input", () => {
+      if (gateError.textContent) gateError.textContent = "";
+    });
+
+    fontDec.addEventListener("click", () => {
+      currentFontSize = Math.max(15, currentFontSize - 1);
+      document.documentElement.style.setProperty("--reader-size", currentFontSize + "px");
+    });
+
+    fontInc.addEventListener("click", () => {
+      currentFontSize = Math.min(25, currentFontSize + 1);
+      document.documentElement.style.setProperty("--reader-size", currentFontSize + "px");
+    });
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const theme = btn.getAttribute("data-theme-btn");
+        document.body.setAttribute("data-theme", theme);
+        themeBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    changeNameBtn.addEventListener("click", openGate);
+    topBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("load", () => nameInput.focus());
+  
+    const prefBtn = document.getElementById("prefBtn"), prefs = document.getElementById("prefs");
+    prefBtn.addEventListener("click", () => {
+      prefs.hidden = !prefs.hidden;
+      prefBtn.setAttribute("aria-expanded", !prefs.hidden);
+      prefBtn.querySelector("span").textContent = prefs.hidden ? "▼" : "▲";
+    });
+    const spaces = [["Relaxed", 1.85], ["Airy", 2.15], ["Compact", 1.6]];
+    let spaceIndex = 0;
+    document.getElementById("spaceBtn").addEventListener("click", (e) => {
+      spaceIndex = (spaceIndex + 1) % spaces.length;
+      e.currentTarget.textContent = spaces[spaceIndex][0];
+      storyBody.style.lineHeight = spaces[spaceIndex][1];
+    });
+    [fontDec, fontInc].forEach((b) => b.addEventListener("click", () => {
+      setTimeout(() => (document.getElementById("sizeText").textContent = currentFontSize + "px"));
+    }));
+  </script>
+</body>
+</html>
