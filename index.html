@@ -6,7 +6,7 @@
   <title>Before Midnight</title>
   <link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#141826;--surface:#1c2133;--line:#2e344b;--text:#d8dbe6;--muted:#9a9fb5;--accent:#a9b8ff;--on:#141826;--reader-size:19px;
+:root{--bg:#141826;--surface:#1c2133;--line:#2e344b;--text:#d8dbe6;--muted:#9a9fb5;--accent:#a9b8ff;--on:#141826;--reader-size:17px;
 --serif:"Literata",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body[data-theme=sepia]{--bg:#e6edf3;--surface:#d9e2eb;--line:#c3cfdb;--text:#222e3c;--muted:#56667a;--accent:#2f6185;--on:#fff}
 body[data-theme=paper]{--bg:#fbfbf9;--surface:#f0f0ec;--line:#dcdcd5;--text:#26272b;--muted:#66686f;--accent:#35487a;--on:#fff}
@@ -110,6 +110,37 @@ body[data-theme=black]{--bg:#000;--surface:#121316;--line:#2a2c33;--text:#cfd1d8
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:5px 0;font-size:13px;color:var(--muted)}
 .row>span{width:68px}
 .prefs .ctrl-btn{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 12px}
+
+body{--say:#b4c4ff}
+body[data-theme=black]{--say:#a6dbe9}
+body[data-theme=sepia]{--say:#1f5c8a}
+body[data-theme=paper]{--say:#35487a}
+.say{color:var(--say)}
+
+body{--bg:#211a24;--surface:#2d2331;--line:#4a3a4e;--text:#eee0e8;--muted:#b7a1b0;--accent:#f4a6c8;--on:#2a1420;--say:#f7b3d0}
+body[data-theme=sepia]{--bg:#fbeff4;--surface:#f6e2ea;--line:#e9cbd8;--text:#46323d;--muted:#80626f;--accent:#b0416f;--on:#fff;--say:#c2477a}
+body[data-theme=paper]{--bg:#f8fafb;--surface:#edf1f4;--line:#dae1e7;--text:#333a42;--muted:#626c77;--accent:#2f6f73;--on:#fff;--say:#27666a}
+.gate-screen{background:var(--bg);color:var(--text)}
+.gate-title{border-color:var(--line)}
+.gate-screen .name-input{color:var(--text);border-color:var(--line)}
+.gate-screen .name-input:focus,.gate-screen .name-input::placeholder{border-color:var(--accent)}
+.gate-screen .name-input::placeholder{color:var(--muted)}
+.gate-screen .start-btn{background:var(--accent);color:var(--on)}
+.gate-screen .gate-error{color:var(--accent)}
+.say{color:var(--text);background:color-mix(in srgb,var(--say) 20%,transparent);padding:.12em 0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.say{background:color-mix(in srgb,var(--say) 17%,transparent);padding:.16em 0;border-radius:2px}
+.translation .say{color:var(--muted)}
+.story-container{padding-top:44px}
+.story-header{border:0;margin-bottom:2.4em;padding-bottom:0}
+.story-header::after{content:"";display:block;width:48px;height:3px;margin:1.4em auto 0;border-radius:3px;background:var(--accent)}
+.story-kicker{color:var(--accent);font-weight:600}
+.story-body{line-height:1.95}
+.story-body p{margin-bottom:1.45em}
+.scene-break{margin:3.2em auto;width:64px;height:8px;background:radial-gradient(circle,var(--accent) 3px,transparent 4px) 0 0/24px 8px repeat-x;width:72px}
+.story-body .final-thought{border:1px solid var(--line);font-size:1.08em;padding:1.8em 1.4em}
+.story-body .final-thought{margin:3em 0 0;padding:0 1em;border:0;background:none;font-size:1em;line-height:1.9;text-align:center;text-wrap:balance;font-style:italic;color:var(--text)}
+.final-thought::before{content:"";display:block;width:40px;height:1px;margin:0 auto 1.6em;background:var(--accent)}
+.story-footer{border:0;margin-top:28px}
 </style>
 </head>
 <body data-theme="night">
@@ -137,9 +168,9 @@ body[data-theme=black]{--bg:#000;--surface:#121316;--line:#2a2c33;--text:#cfd1d8
 <button type="button" class="pill" id="prefBtn" aria-expanded="false" aria-controls="prefs">Reading preferences <span aria-hidden="true">▼</span></button>
 <button type="button" class="pill" id="changeNameBtn">Change name</button></div>
 <div class="prefs" id="prefs" hidden>
-<div class="row"><span>Text size</span><button type="button" class="ctrl-btn" id="fontDec">− Smaller</button><output id="sizeText">19px</output><button type="button" class="ctrl-btn" id="fontInc">+ Larger</button></div>
+<div class="row"><span>Text size</span><button type="button" class="ctrl-btn" id="fontDec">− Smaller</button><output id="sizeText">17px</output><button type="button" class="ctrl-btn" id="fontInc">+ Larger</button></div>
 <div class="row"><span>Spacing</span><button type="button" class="ctrl-btn" id="spaceBtn">Relaxed</button></div>
-<div class="row"><span>Theme</span><button type="button" class="ctrl-btn active" data-theme-btn="night"><i style="background:#141826"></i>Midnight</button><button type="button" class="ctrl-btn" data-theme-btn="black"><i style="background:#000"></i>Black</button><button type="button" class="ctrl-btn" data-theme-btn="sepia"><i style="background:#cbdae8"></i>Mist</button><button type="button" class="ctrl-btn" data-theme-btn="paper"><i style="background:#fff"></i>Paper</button></div>
+<div class="row"><span>Theme</span><button type="button" class="ctrl-btn active" data-theme-btn="night"><i style="background:#211a24"></i>Midnight</button><button type="button" class="ctrl-btn" data-theme-btn="black"><i style="background:#000"></i>Black</button><button type="button" class="ctrl-btn" data-theme-btn="sepia"><i style="background:#f8dfe9"></i>Mist</button><button type="button" class="ctrl-btn" data-theme-btn="paper"><i style="background:#fff"></i>Paper</button></div>
 </div></header>
 
     <article class="story-container">
@@ -239,12 +270,34 @@ body[data-theme=black]{--bg:#000;--surface:#121316;--line:#2a2c33;--text:#cfd1d8
     const topBtn = document.getElementById("topBtn");
     const themeBtns = document.querySelectorAll("[data-theme-btn]");
 
-    let currentFontSize = 19;
+    let currentFontSize = 17;
 
     function escapeHtml(str) {
       const div = document.createElement("div");
       div.textContent = str;
       return div.innerHTML;
+    }
+
+    function colorDialogue(p) {
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      let open = false;
+      nodes.forEach((node) => {
+        const frag = document.createDocumentFragment();
+        node.textContent.split(/(")/).forEach((part) => {
+          if (!part) return;
+          const isQuote = part === '"';
+          if (open || isQuote) {
+            const span = document.createElement("span");
+            span.className = "say";
+            span.textContent = part;
+            frag.appendChild(span);
+          } else frag.appendChild(document.createTextNode(part));
+          if (isQuote) open = !open;
+        });
+        node.replaceWith(frag);
+      });
     }
 
     function renderStory(playerName) {
@@ -264,6 +317,7 @@ body[data-theme=black]{--bg:#000;--surface:#121316;--line:#2a2c33;--text:#cfd1d8
           p.className = "final-thought";
         }
         p.innerHTML = block.text.replaceAll("{{user}}", () => safeName);
+        colorDialogue(p);
         storyBody.appendChild(p);
       });
     }
@@ -342,7 +396,7 @@ body[data-theme=black]{--bg:#000;--surface:#121316;--line:#2a2c33;--text:#cfd1d8
       prefBtn.setAttribute("aria-expanded", !prefs.hidden);
       prefBtn.querySelector("span").textContent = prefs.hidden ? "▼" : "▲";
     });
-    const spaces = [["Relaxed", 1.85], ["Airy", 2.15], ["Compact", 1.6]];
+    const spaces = [["Relaxed", 1.95], ["Airy", 2.2], ["Compact", 1.65]];
     let spaceIndex = 0;
     document.getElementById("spaceBtn").addEventListener("click", (e) => {
       spaceIndex = (spaceIndex + 1) % spaces.length;
